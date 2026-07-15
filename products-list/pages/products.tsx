@@ -51,10 +51,15 @@ export default function Products({ products }: Props) {
 }
 
 export async function getServerSideProps() {
-
   const res = await fetch("https://fakestoreapi.com/products");
 
-  const products = await res.json();
+  console.log("Status:", res.status);
+  console.log("Content-Type:", res.headers.get("content-type"));
+
+  const text = await res.text();
+  console.log(text.substring(0, 200));
+
+  const products = JSON.parse(text);
 
   return {
     props: {
