@@ -50,31 +50,24 @@ export default function Products({ products }: Props) {
 export async function getServerSideProps() {
   try {
     const res = await fetch("https://fakestoreapi.com/products", {
-      headers: {
-        Accept: "application/json",
-      },
+      headers: { Accept: "application/json" },
     });
 
-    console.log("Status:", res.status);
-    console.log("Content-Type:", res.headers.get("content-type"));
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
 
-    const text = await res.text();
-    console.log("Response:", text.substring(0, 200));
+    const contentType = res.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+      const text = await res.text();
+      throw new Error(`Expected JSON but got: ${text.slice(0, 100)}`);
+    }
 
-    const products = JSON.parse(text);
+    const products = await res.json();
 
-    return {
-      props: {
-        products,
-      },
-    };
+    return { props: { products } };
   } catch (error) {
     console.error("Error fetching products:", error);
-
-    return {
-      props: {
-        products: [],
-      },
-    };
+    return { props: { products: [] } };
   }
 }
