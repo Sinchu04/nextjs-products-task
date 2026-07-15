@@ -1,4 +1,5 @@
 import styles from "../styles/Home.module.css";
+
 type Props = {
   products: {
     id: number;
@@ -15,55 +16,65 @@ type Props = {
 };
 
 export default function Products({ products }: Props) {
-
   return (
-  <div>
-    <h1>Products List</h1>
+    <div>
+      <h1>Products List</h1>
 
-    <div className={styles.products}>
-      {products.map((product) => (
-        <div key={product.id} className={styles.card}>
+      <div className={styles.products}>
+        {products.map((product) => (
+          <div key={product.id} className={styles.card}>
+            <img
+              src={product.image}
+              alt={product.title}
+              width="150"
+            />
 
-          <img
-            src={product.image}
-            alt={product.title}
-            width="150"
-          />
+            <h2>{product.title}</h2>
 
-          <h2>{product.title}</h2>
+            <p>Category: {product.category}</p>
 
-          <p>Category: {product.category}</p>
+            <p>Price: ${product.price}</p>
 
-          <p>Price: ${product.price}</p>
-
-          <p> {product.description.substring(0, 100)}...</p>
+            <p>{product.description.substring(0, 100)}...</p>
 
             <p>
-            ⭐ Rating: {product.rating.rate} 
-            ({product.rating.count} reviews)
+              ⭐ Rating: {product.rating.rate} ({product.rating.count} reviews)
             </p>
-
-        </div>
-      ))}
+          </div>
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
 }
 
 export async function getServerSideProps() {
-  const res = await fetch("https://fakestoreapi.com/products");
+  try {
+    const res = await fetch("https://fakestoreapi.com/products", {
+      headers: {
+        Accept: "application/json",
+      },
+    });
 
-  console.log("Status:", res.status);
-  console.log("Content-Type:", res.headers.get("content-type"));
+    console.log("Status:", res.status);
+    console.log("Content-Type:", res.headers.get("content-type"));
 
-  const text = await res.text();
-  console.log(text.substring(0, 200));
+    const text = await res.text();
+    console.log("Response:", text.substring(0, 200));
 
-  const products = JSON.parse(text);
+    const products = JSON.parse(text);
 
-  return {
-    props: {
-      products,
-    },
-  };
+    return {
+      props: {
+        products,
+      },
+    };
+  } catch (error) {
+    console.error("Error fetching products:", error);
+
+    return {
+      props: {
+        products: [],
+      },
+    };
+  }
 }
