@@ -6,40 +6,39 @@ type Props = {
     title: string;
     price: number;
     description: string;
-    category: string;
-    image: string;
-    rating: {
-      rate: number;
-      count: number;
+    category: {
+      id: number;
+      name: string;
+      image: string;
     };
+    images: string[];
   }[];
+  error: string | null;
 };
 
-export default function Products({ products }: Props) {
+export default function Products({ products, error }: Props) {
   return (
     <div>
       <h1>Products List</h1>
+
+      {error && <p className={styles.error}>{error}</p>}
 
       <div className={styles.products}>
         {products.map((product) => (
           <div key={product.id} className={styles.card}>
             <img
-              src={product.image}
+              src={product.images?.[0] ?? "/placeholder.png"}
               alt={product.title}
               width="150"
             />
 
             <h2>{product.title}</h2>
 
-            <p>Category: {product.category}</p>
+            <p>Category: {product.category?.name ?? "Uncategorized"}</p>
 
             <p>Price: ${product.price}</p>
 
             <p>{product.description.substring(0, 100)}...</p>
-
-            <p>
-              ⭐ Rating: {product.rating.rate} ({product.rating.count} reviews)
-            </p>
           </div>
         ))}
       </div>
@@ -49,7 +48,7 @@ export default function Products({ products }: Props) {
 
 export async function getServerSideProps() {
   try {
-    const res = await fetch("https://fakestoreapi.com/products", {
+    const res = await fetch("https://api.escuelajs.co/api/v1/products", {
       headers: { Accept: "application/json" },
     });
 
@@ -59,15 +58,25 @@ export async function getServerSideProps() {
 
     const contentType = res.headers.get("content-type") || "";
     if (!contentType.includes("application/json")) {
-      const text = await res.text();
-      throw new Error(`Expected JSON but got: ${text.slice(0, 100)}`);
+      throw new Error("API returned non-JSON response");
     }
 
     const products = await res.json();
 
-    return { props: { products } };
+    return {
+      props: {
+        products,
+        error: null,
+      },
+    };
   } catch (error) {
     console.error("Error fetching products:", error);
-    return { props: { products: [] } };
+
+    return {
+      props: {
+        products: [],
+        error: "Unable to load products right now. Please try again shortly.",
+      },
+    };
   }
 }

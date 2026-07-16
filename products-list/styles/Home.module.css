@@ -196,3 +196,9 @@ a.secondary {
 .button:hover {
   background-color: #ddd;
 }
+
+.error {
+  color: #b91c1c;
+  font-weight: 500;
+  margin: 1rem 0;
+}
